@@ -96,22 +96,8 @@ final class DashboardViewController: NSViewController {
             .sink { [weak self] _ in self?.refreshDashboard() }
             .store(in: &cancellables)
 
-        model.$topNetworkApps
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.refreshAppUsage() }
-            .store(in: &cancellables)
-
-        model.$topCPUApps
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.refreshAppUsage() }
-            .store(in: &cancellables)
-
-        model.$topMemoryApps
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.refreshAppUsage() }
-            .store(in: &cancellables)
-
-        settings.$selectedDetailMetric
+        model.$appRankings
+            .combineLatest(settings.$selectedDetailMetric)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.refreshAppUsage() }
             .store(in: &cancellables)
@@ -138,14 +124,15 @@ final class DashboardViewController: NSViewController {
 
     private func refreshAppUsage() {
         let selected = settings.selectedDetailMetric
+        let rankings = model.appRankings
         networkCard?.setMetricSelected(selected == .network)
         cpuCard?.setMetricSelected(selected == .cpu)
         memoryCard?.setMetricSelected(selected == .memory)
         appUsageCard?.update(
             metric: selected,
-            networkApps: model.topNetworkApps,
-            processApps: selected == .cpu ? model.topCPUApps : model.topMemoryApps,
-            ready: selected == .network ? model.networkAppsReady : model.resourceAppsReady
+            networkApps: rankings?.network ?? [],
+            processApps: (selected == .cpu ? rankings?.cpu : rankings?.memory) ?? [],
+            ready: rankings != nil
         )
     }
 
