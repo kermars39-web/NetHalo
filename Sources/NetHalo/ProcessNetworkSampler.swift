@@ -44,17 +44,18 @@ enum ProcessNetworkSampler {
 
         for rawLine in deltaBlock.split(separator: "\n") {
             let fields = rawLine.split(separator: ",", omittingEmptySubsequences: false)
+            // Filter per process before looking up its executable path and app bundle.
             guard fields.count >= 3,
+                  let download = Double(fields[1]),
+                  let upload = Double(fields[2]),
+                  download + upload >= 512,
                   let identity = parseIdentity(String(fields[0])),
                   let descriptor = ProcessAppResolver.descriptor(
                     rawName: identity.name,
                     pid: identity.pid,
                     includeSystemProcesses: false
-                  ),
-                  let download = Double(fields[1]),
-                  let upload = Double(fields[2]) else { continue }
+                  ) else { continue }
 
-            guard download + upload >= 512 else { continue }
             var totals = totalsByApp[descriptor.name, default: Totals()]
             totals.download += max(0, download)
             totals.upload += max(0, upload)
