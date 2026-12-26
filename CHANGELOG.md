@@ -2,6 +2,13 @@
 
 NetHalo 的主要变更记录在此。All notable changes to NetHalo are documented here.
 
+## 1.4.2 — 2026-12-26
+
+- 网络排行先按原有流量阈值过滤，再查询进程信息。低流量进程较多时，面板减少了不必要的查询。
+- 每批采样只更新一次应用排行。手动切换网络、CPU 或内存指标仍会立即刷新。
+- Network rankings now skip process lookups for rows below the existing traffic threshold.
+- Rankings refresh once per sample batch. Switching metrics still refreshes the list immediately.
+
 ## 1.4.1 — 2026-10-21
 
 - 内存卡片改用浅/深外观分别适配的低饱和灰紫色，减弱标题、趋势线、选中边框及底色的品红感；保留原生按钮状态。
