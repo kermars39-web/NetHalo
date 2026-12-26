@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     description: "Native macOS monitoring without the dashboard clutter.",
     type: "website",
     url: "/NetHalo/",
-    images: [{ url: "/NetHalo/og-1.4.1.png", width: 1200, height: 630, alt: "NetHalo 1.4.1 for macOS" }],
+    images: [{ url: "/NetHalo/og-1.4.1.png", width: 1200, height: 630, alt: "NetHalo for macOS" }],
   },
   twitter: {
     card: "summary_large_image",

@@ -55,3 +55,20 @@ test("keeps the bilingual, accessible release surface intact", async () => {
   assert.ok(icon.size > 100_000);
   assert.ok(socialCard.size > 100_000);
 });
+
+test("shows the release version in both languages and keeps the stable download path", async () => {
+  const [page, layout, manifest] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../package.json", import.meta.url), "utf8"),
+  ]);
+  const { version } = JSON.parse(manifest);
+  for (const label of ["下载 NetHalo", "下载", "Download NetHalo", "Download"]) {
+    assert.ok(page.includes(`"${label} ${version}"`));
+  }
+  assert.ok(page.includes(`NetHalo ${version} · {text.visualLabel}`));
+  assert.doesNotMatch(page + layout, /NetHalo \d+\.\d+\.\d+ (?:原生界面|native interface|for macOS)/);
+  const html = await (await render()).text();
+  const stable = "https://github.com/kermars39-web/NetHalo/releases/latest/download/NetHalo-macOS-arm64.dmg";
+  assert.equal(html.split(`href="${stable}"`).length - 1, 2);
+});

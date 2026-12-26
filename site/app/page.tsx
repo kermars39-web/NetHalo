@@ -157,14 +157,14 @@ export default function Home() {
           <figure className="native-preview">
             <figcaption className="screen-label">
               <span className="live-dot" />
-              NetHalo · {text.visualLabel}
+              NetHalo 1.4.2 · {text.visualLabel}
             </figcaption>
             <Image
               className="native-panel-image"
               src={`${assetBase}/nethalo-panel-1.4.1.png`}
               alt={language === "zh"
-                ? "NetHalo 1.4.1 原生界面：上下行网速、CPU、柔和灰紫色内存卡片及应用内存排行"
-                : "NetHalo 1.4.1 native interface with network speed, CPU, muted violet memory card, and per-app memory usage"}
+                ? "NetHalo 原生界面：上下行网速、CPU、柔和灰紫色内存卡片及应用内存排行"
+                : "NetHalo native interface with network speed, CPU, muted violet memory card, and per-app memory usage"}
               width={764}
               height={990}
               priority
