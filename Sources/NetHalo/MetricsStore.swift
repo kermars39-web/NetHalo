@@ -1,6 +1,12 @@
 import Combine
 import Foundation
 
+struct AppRankings {
+    let network: [NetworkAppMetric]
+    let cpu: [ProcessAppMetric]
+    let memory: [ProcessAppMetric]
+}
+
 final class MetricsStore: ObservableObject {
     static let visibleAppRefreshEverySamples = 2
 
@@ -9,11 +15,8 @@ final class MetricsStore: ObservableObject {
     @Published private(set) var memoryHistory: [Double] = []
     @Published private(set) var downloadHistory: [Double] = []
     @Published private(set) var uploadHistory: [Double] = []
-    @Published private(set) var topNetworkApps: [NetworkAppMetric] = []
-    @Published private(set) var topCPUApps: [ProcessAppMetric] = []
-    @Published private(set) var topMemoryApps: [ProcessAppMetric] = []
-    @Published private(set) var networkAppsReady = false
-    @Published private(set) var resourceAppsReady = false
+    // nil while loading the first batch. Empty lists are complete samples.
+    @Published private(set) var appRankings: AppRankings?
 
     private let sampler = MetricsSampler()
     private var timer: Timer?
@@ -78,11 +81,11 @@ final class MetricsStore: ObservableObject {
             let network = ProcessNetworkSampler.sampleTopApps()
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
-                self.networkAppsReady = true
-                self.resourceAppsReady = true
-                self.topNetworkApps = network
-                self.topCPUApps = resources.topCPUApps
-                self.topMemoryApps = resources.topMemoryApps
+                self.appRankings = AppRankings(
+                    network: network,
+                    cpu: resources.topCPUApps,
+                    memory: resources.topMemoryApps
+                )
                 self.appRefreshInFlight = false
             }
         }
